@@ -1,0 +1,140 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model AppSettings {
+  id                 String    @id @default("default")
+  unit               String    @default("kg")
+  defaultRestSec     Int       @default(90)
+  defaultBarWeightKg Float     @default(20)
+  updatedAt          DateTime  @default(now())
+  deletedAt          DateTime?
+  syncedAt           DateTime  @default(now())
+
+  @@index([updatedAt])
+  @@index([syncedAt])
+}
+
+model Exercise {
+  id                   String            @id @default(cuid())
+  slug                 String            @unique
+  name                 String
+  muscleGroup          String
+  equipment            String
+  isCustom             Boolean           @default(false)
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @default(now())
+  deletedAt            DateTime?
+  syncedAt             DateTime          @default(now())
+  routineExercises     RoutineExercise[]
+  workoutExercises     WorkoutExercise[]
+  swappedFromExercises WorkoutExercise[] @relation("OriginalExercise")
+
+  @@index([updatedAt])
+  @@index([syncedAt])
+}
+
+model Routine {
+  id          String            @id @default(cuid())
+  slug        String?           @unique
+  name        String
+  description String?
+  sortOrder   Int               @default(0)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @default(now())
+  deletedAt   DateTime?
+  syncedAt    DateTime          @default(now())
+  exercises   RoutineExercise[]
+  sessions    WorkoutSession[]
+
+  @@index([updatedAt])
+  @@index([syncedAt])
+}
+
+model RoutineExercise {
+  id          String    @id @default(cuid())
+  routineId   String
+  exerciseId  String
+  order       Int
+  targetSets  Int       @default(3)
+  targetReps  String    @default("8-10")
+  restSeconds Int       @default(90)
+  pinnedNote  String?
+  updatedAt   DateTime  @default(now())
+  deletedAt   DateTime?
+  syncedAt    DateTime  @default(now())
+  routine     Routine   @relation(fields: [routineId], references: [id], onDelete: Cascade)
+  exercise    Exercise  @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+
+  @@index([routineId, order])
+  @@index([updatedAt])
+  @@index([syncedAt])
+}
+
+model WorkoutSession {
+  id            String            @id @default(cuid())
+  name          String
+  routineId     String?
+  startedAt     DateTime          @default(now())
+  completedAt   DateTime?
+  durationSec   Int?
+  totalVolumeKg Float             @default(0)
+  notes         String?
+  updatedAt     DateTime          @default(now())
+  deletedAt     DateTime?
+  syncedAt      DateTime          @default(now())
+  routine       Routine?          @relation(fields: [routineId], references: [id], onDelete: SetNull)
+  exercises     WorkoutExercise[]
+
+  @@index([updatedAt])
+  @@index([syncedAt])
+}
+
+model WorkoutExercise {
+  id                 String         @id @default(cuid())
+  sessionId          String
+  exerciseId         String
+  originalExerciseId String?
+  order              Int
+  pinnedNote         String?
+  restSeconds        Int            @default(90)
+  updatedAt          DateTime       @default(now())
+  deletedAt          DateTime?
+  syncedAt           DateTime       @default(now())
+  session            WorkoutSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  exercise           Exercise       @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+  originalExercise   Exercise?      @relation("OriginalExercise", fields: [originalExerciseId], references: [id], onDelete: SetNull)
+  sets               WorkoutSet[]
+
+  @@index([sessionId, order])
+  @@index([updatedAt])
+  @@index([syncedAt])
+}
+
+model WorkoutSet {
+  id                String          @id @default(cuid())
+  workoutExerciseId String
+  setNumber         Int
+  setType           String          @default("NORMAL")
+  weightKg          Float
+  reps              Int
+  completed         Boolean         @default(false)
+  completedAt       DateTime?
+  estimated1RM      Float?
+  isWeightPR        Boolean         @default(false)
+  is1RMPR           Boolean         @default(false)
+  isVolumePR        Boolean         @default(false)
+  updatedAt         DateTime        @default(now())
+  deletedAt         DateTime?
+  syncedAt          DateTime        @default(now())
+  workoutExercise   WorkoutExercise @relation(fields: [workoutExerciseId], references: [id], onDelete: Cascade)
+
+  @@index([workoutExerciseId, setNumber])
+  @@index([updatedAt])
+  @@index([syncedAt])
+}

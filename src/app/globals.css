@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+:root {
+  --bg-backdrop: #050607;
+  --bg-primary: #0a0b0d;
+  --bg-surface: #121418;
+  --bg-recessed: #191c22;
+  --border-hairline: #22262e;
+  --text-primary: #f4f5f7;
+  --text-secondary: #8e95a2;
+  --text-muted: #5a6170;
+  --accent-lime: #ccff00;
+  --accent-lime-dim: rgba(204, 255, 0, 0.14);
+  --danger: #ff453a;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  background-color: var(--bg-backdrop);
+  color: var(--text-primary);
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  overscroll-behavior-y: contain;
+}
+
+.font-display {
+  font-family: var(--font-barlow), system-ui, sans-serif;
+  letter-spacing: 0.02em;
+}
+
+.font-mono-num {
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Remove number input spinners */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #22262e;
+  border-radius: 9999px;
+}
